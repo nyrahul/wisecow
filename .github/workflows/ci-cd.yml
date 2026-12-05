@@ -115,3 +115,51 @@ jobs:
           git commit -m "chore(k8s): update wisecow image to ${{ github.sha }} [skip ci]"
           git pull --rebase origin main
           git push origin main
+
+
+#########################################################
+##############   CD - Deploy to EC2 Kind   ##############
+#########################################################
+  deploy:
+    name: CD - Deploy to Kind on EC2
+    needs: update-manifest
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+    steps:
+      - name: Checkout updated manifests
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Check EC2 SSH secrets
+        id: check
+        run: |
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_USER" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "::notice::Skipping EC2 deploy (set EC2_HOST, EC2_USER, EC2_SSH_KEY secrets to enable)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Copy manifests and deploy to Kind on EC2
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          echo "$EC2_SSH_KEY" > ~/.ssh/id_ec2
+          chmod 600 ~/.ssh/id_ec2
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/id_ec2 "${EC2_USER}@${EC2_HOST}" "mkdir -p ~/wisecow-k8s"
+          scp -i ~/.ssh/id_ec2 -r "${K8S_DIR}/"* "${EC2_USER}@${EC2_HOST}:~/wisecow-k8s/"
+
+          ssh -i ~/.ssh/id_ec2 "${EC2_USER}@${EC2_HOST}" << EOF
+            set -e
+            kubectl apply -f ~/wisecow-k8s/namespace.yaml
+            kubectl apply -f ~/wisecow-k8s/
+            kubectl rollout status "deployment/${DEPLOYMENT}" -n "${NAMESPACE}" --timeout=180s
+            kubectl get pods,svc,ingress -n "${NAMESPACE}"
+          EOF
