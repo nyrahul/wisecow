@@ -9,17 +9,14 @@ metadata:
 spec:
   ingressClassName: nginx
   tls:
-    - hosts:
-        - wisecow.local
-      secretName: wisecow-tls
+    - secretName: wisecow-tls
   rules:
-    - host: wisecow.local
-      http:
+    - http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: wisecow   # <-- change if your svc name is different
+                name: wisecow
                 port:
-                  number: 80            # <-- change if your svc port is 4499
+                  number: 80
