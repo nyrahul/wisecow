@@ -3,6 +3,8 @@ name: Wisecow CI/CD
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'k8s/**'
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -13,6 +15,10 @@ concurrency:
 env:
   REGISTRY: docker.io
   IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/wisecow
+  k8S_DIR: k8s
+  DEPLOYMENT: wisecow
+  CONTAINER: wisecow
+  NAMESPACE: default
 
 jobs:
   ci:
