@@ -29,6 +29,11 @@ COPY wisecow.sh .
 # Ensure the script is executable
 RUN chmod +x wisecow.sh
 
+
+RUN useradd -u 10001 -m -s /bin/bash wisecow && \
+    chmod +x wisecow.sh && \
+    chown -R 10001:10001 /app
+
 # Expose the application port
 EXPOSE 4499
 
