@@ -2,7 +2,7 @@ name: Wisecow CI/CD
 
 on:
   push:
-?    branches: [ main ]
+    branches: [ main ]
     paths-ignore:
       - 'k8s/**'
   pull_request:
