@@ -34,6 +34,8 @@ RUN useradd -u 10001 -m -s /bin/bash wisecow && \
     chmod +x wisecow.sh && \
     chown -R 10001:10001 /app
 
+USER 10001
+
 # Expose the application port
 EXPOSE 4499
 

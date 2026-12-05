@@ -4,7 +4,8 @@ on:
   push:
     branches: [ main ]
     paths-ignore:
-      - 'k8s/**'
+      - '*.md'
+      - 'screenshots/**'
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -47,7 +48,7 @@ jobs:
 
       - name: Test image - must serve cow wisdom on port 4499
         run: |
-          docker run -d --name wisecow-test -p 4499:4499 wisecow:test
+          docker run -d --name wisecow-test -u 10001 -p 4499:4499 wisecow:test
           ok=0
           for i in $(seq 1 15); do
             if curl -fsS --max-time 5 http://127.0.0.1:4499/ -o /tmp/out.html; then ok=1; break; fi
@@ -168,8 +169,14 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
 
-            kubectl apply -f "${K8S_DIR}/namespace.yaml"
-            kubectl apply -f "${K8S_DIR}/"
+            rm -rf /tmp/wisecow-k8s
+            cp -r "${K8S_DIR}" /tmp/wisecow-k8s
+            sed -i 's|\${EC2_HOST}|'"${EC2_HOST}"'|g' /tmp/wisecow-k8s/tls-cert.yaml
+
+            kubectl apply -f /tmp/wisecow-k8s/namespace.yaml
+            kubectl apply -f /tmp/wisecow-k8s/
+            rm -rf /tmp/wisecow-k8s
+
             kubectl wait --for=condition=Ready certificate/wisecow-tls -n "${NAMESPACE}" --timeout=120s
             kubectl rollout status "deployment/${DEPLOYMENT}" -n "${NAMESPACE}" --timeout=180s
             kubectl get pods,svc,ingress,certificate -n "${NAMESPACE}"
@@ -179,5 +186,6 @@ jobs:
             sleep 3
             pgrep -af "kubectl port-forward"
 
+            curl -fsS http://127.0.0.1:80/ | grep -q "<pre>"
             curl -kfsS https://127.0.0.1:8443/ | grep -q "<pre>"
           EOF

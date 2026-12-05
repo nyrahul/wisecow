@@ -14,8 +14,10 @@ metadata:
 spec:
   secretName: wisecow-tls
   commonName: wisecow
+  dnsNames:
+    - wisecow.altamash.cloud
   ipAddresses:
-    - 51.20.18.115
+    - ${EC2_HOST}
   issuerRef:
     name: wisecow-selfsigned
     kind: Issuer
