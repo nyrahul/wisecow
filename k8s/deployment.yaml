@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: wisecow
-          image: docker.io/altamsh/wisecow:sha-db805a7f0426608fafee47d7246ce860a1d753a7 #wisecow:latest
+          image: docker.io/altamsh/wisecow:sha-3ac6983fc2c9f2b6fbc722ef8c0ee046eec39377 #wisecow:latest
           #imagePullPolicy: IfNotPresent
           imagePullPolicy: Always
           ports:
