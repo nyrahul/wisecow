@@ -136,7 +136,20 @@ jobs:
       EC2_HOST: ${{ secrets.EC2_HOST }}
       EC2_USER: ${{ secrets.EC2_USER }}
       EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+      K8S_DIR: k8s
+      NAMESPACE: wisecow
+      DEPLOYMENT: wisecow
     steps:
+      - name: Check EC2 secrets
+        id: check
+        run: |
+          if [ -n "$EC2_HOST" ] && [ -n "$EC2_USER" ] && [ -n "$EC2_SSH_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::EC2 secrets missing, skipping deploy"
+          fi
+
       - name: Pull latest repo on EC2, deploy and start port-forward
         if: steps.check.outputs.ready == 'true'
         run: |
@@ -161,12 +174,10 @@ jobs:
             kubectl rollout status "deployment/${DEPLOYMENT}" -n "${NAMESPACE}" --timeout=180s
             kubectl get pods,svc,ingress,certificate -n "${NAMESPACE}"
 
-            # Stop old port-forward and start new one in background
             pkill -f "kubectl port-forward" || true
             nohup kubectl port-forward --address 0.0.0.0 -n ingress-nginx svc/ingress-nginx-controller 8443:443 </dev/null >/tmp/port-forward.log 2>&1 &
             sleep 3
             pgrep -af "kubectl port-forward"
 
-            # Verify HTTPS works
             curl -kfsS https://127.0.0.1:8443/ | grep -q "<pre>"
           EOF
