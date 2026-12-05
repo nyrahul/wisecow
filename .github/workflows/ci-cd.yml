@@ -18,7 +18,7 @@ env:
   K8S_DIR: k8s
   DEPLOYMENT: wisecow
   CONTAINER: wisecow
-  NAMESPACE: default
+  NAMESPACE: wisecow #default
 
 jobs:
   ci:
