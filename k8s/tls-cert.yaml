@@ -1,0 +1,23 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: wisecow-selfsigned
+  namespace: wisecow
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wisecow-tls
+  namespace: wisecow
+spec:
+  secretName: wisecow-tls
+  commonName: wisecow
+  dnsNames:
+    - wisecow.altamash.cloud
+  ipAddresses:
+    - ${EC2_HOST}
+  issuerRef:
+    name: wisecow-selfsigned
+    kind: Issuer
