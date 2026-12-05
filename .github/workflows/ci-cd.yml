@@ -72,3 +72,35 @@ jobs:
           docker push "$IMAGE:sha-${{ github.sha }}"
 
           echo "image=$IMAGE:sha-${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+#########################################################
+##############   Update-Manifest    ###################
+#########################################################
+  update-manifest:
+    name: Update image tag in manifest
+    needs: ci
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Update image in manifest
+        env:
+          IMAGE: ${{ needs.ci.outputs.image }}
+        run: |
+          yq -i '(select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == strenv(CONTAINER)) | .image) = strenv(IMAGE)' ${{ env.K8S_DIR }}/deployment.yaml
+          grep -n "image:" ${{ env.K8S_DIR }}/deployment.yaml
+
+      - name: Commit and push
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then echo "No manifest change"; exit 0; fi
+          git add ${{ env.K8S_DIR }}/
+          git commit -m "chore(k8s): update wisecow image to ${{ github.sha }} [skip ci]"
+          git pull --rebase origin main
+          git push origin main
