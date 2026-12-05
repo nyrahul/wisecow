@@ -1,0 +1,27 @@
+# Git & GitHub
+.git
+.gitignore
+.github
+.dockerignore
+
+# Documentation & evidence assets
+*.md
+screenshots/
+*.png
+*.drawio
+LICENSE
+
+# Kubernetes manifests (not needed inside container)
+k8s/
+
+# Runtime FIFO, secrets, keys & local files
+response
+*.pem
+*.key
+*.crt
+*.log
+.env*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

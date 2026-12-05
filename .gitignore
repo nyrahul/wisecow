@@ -1,0 +1,30 @@
+# Local Wisecow runtime FIFO pipe
+response
+
+# Credentials, SSH keys, TLS certs & kubeconfigs
+*.pem
+*.key
+*.crt
+*.csr
+id_rsa*
+id_ec2*
+kubeconfig
+*.kubeconfig
+.kube/
+.env
+.env.*
+secrets.*
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
