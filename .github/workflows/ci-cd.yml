@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 env:
   REGISTRY: docker.io
-  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/wisecow
+  IMAGE_NAME: ${{ vars.DOCKERHUB_USERNAME }}/wisecow
   K8S_DIR: k8s
   DEPLOYMENT: wisecow
   CONTAINER: wisecow
@@ -62,7 +62,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Push image to Docker Hub (latest + commit SHA)
@@ -95,11 +95,16 @@ jobs:
           ref: main
 
       - name: Update image in manifest
-        env:
-          IMAGE: ${{ needs.ci.outputs.image }}
+
         run: |
-          yq -i '(select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == strenv(CONTAINER)) | .image) = strenv(IMAGE)' ${{ env.K8S_DIR }}/deployment.yaml
-          grep -n "image:" ${{ env.K8S_DIR }}/deployment.yaml
+          export IMAGE="${REGISTRY}/${IMAGE_NAME}:sha-${GITHUB_SHA}"
+          echo "Updating deployment image to: $IMAGE"
+          test -n "$REGISTRY"
+          test -n "$IMAGE_NAME"
+          test "$IMAGE_NAME" != "/wisecow"
+          yq -i '(select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == strenv(CONTAINER)) | .image) = strenv(IMAGE)' "${K8S_DIR}/deployment.yaml"
+          grep -n "image:" "${K8S_DIR}/deployment.yaml"
+          ! grep -q 'image: ""' "${K8S_DIR}/deployment.yaml"
 
       - name: Commit and push
         run: |
