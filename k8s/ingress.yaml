@@ -20,6 +20,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: wisecow-service   # <-- change if your svc name is different
+                name: wisecow   # <-- change if your svc name is different
                 port:
                   number: 80            # <-- change if your svc port is 4499
