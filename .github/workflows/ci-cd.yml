@@ -2,7 +2,7 @@ name: Wisecow CI/CD
 
 on:
   push:
-    branches: [ main ]
+?    branches: [ main ]
     paths-ignore:
       - 'k8s/**'
   pull_request:
@@ -88,7 +88,9 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      con      - name: Pull latest repo on EC2, deploy and start port-forward
+      contents: write
+    steps:
+      - name: Pull latest repo on EC2, deploy and start port-forward
         if: steps.check.outputs.ready == 'true'
         run: |
           mkdir -p ~/.ssh
