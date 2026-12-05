@@ -8,24 +8,7 @@ Containerization, Kubernetes deployment on a Kind cluster (AWS EC2), automated G
 
 ## Architecture Overview
 
-```mermaid
-flowchart LR
-    User["User / Browser<br/>https://wisecow.altamash.cloud"] -->|1. DNS Lookup| R53["AWS Route 53<br/>Alias A Record"]
-    User -->|2. HTTPS :443 Encrypted| ALB["AWS Application Load Balancer<br/>SSL/TLS Termination (:443)<br/>HTTP :80 → 301 HTTPS"]
-    ACM["AWS Certificate Manager (ACM)<br/>CN=wisecow.altamash.cloud"] -->|SSL Cert| ALB
-    ALB -->|3. Decrypted HTTP :80| Ing["NGINX Ingress Controller<br/>(EC2 Kind Cluster)"]
-    Ing -->|4. Route /| Svc["Service: wisecow<br/>ClusterIP :80 → :4499"]
-    Svc --> Pod1["Wisecow Pod 1<br/>:4499 (UID 10001)"]
-    Svc --> Pod2["Wisecow Pod 2<br/>:4499 (UID 10001)"]
-
-    GH["GitHub Repo (main)"] -->|Push| CI["1. CI Build & Test (:4499)"]
-    CI -->|Push :sha| DH["Docker Hub<br/>altamsh/wisecow"]
-    CI --> Upd["2. yq Update Manifest<br/>k8s/deployment.yaml"]
-    Upd -->|Commit skip ci| GH
-    Upd --> CD["3. CD SSH → EC2<br/>git pull + kubectl apply"]
-    CD -->|Rollout| Ing
-    DH -.->|Pull :sha image| Pod1
-```
+<img width="937" height="199" alt="image" src="https://github.com/user-attachments/assets/530a7b14-744b-4436-b491-73a49b6b764e" />
 
 ---
 
