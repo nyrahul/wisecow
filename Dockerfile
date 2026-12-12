@@ -26,13 +26,13 @@ RUN useradd --create-home --shell /usr/sbin/nologin appuser
 WORKDIR /app
 
 # Copy the shell script into the container
-COPY wisecow.sh /app/server.sh
+COPY wisecow.sh /app/wisecow.sh
 
-RUN sed -i 's/\r$//' /app/server.sh
+RUN sed -i 's/\r$//' /app/wisecow.sh
 
 # Give execution permission
-RUN chmod +x /app/server.sh && \
-    chown appuser:appuser /app/server.sh /app
+RUN chmod +x /app/wisecow.sh && \
+    chown appuser:appuser /app/wisecow.sh /app
 
 # Switch to non-root user
 USER appuser
@@ -41,4 +41,4 @@ USER appuser
 EXPOSE 4499
 
 # Start the application
-CMD ["/app/server.sh"]
+CMD ["/app/wisecow.sh"]
