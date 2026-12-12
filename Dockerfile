@@ -1,4 +1,3 @@
-
 # Use Ubuntu as the base image
 FROM ubuntu:24.04
 
@@ -19,8 +18,9 @@ RUN apt-get update && \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Create a non-root application user
-RUN useradd --create-home --shell /usr/sbin/nologin appuser
+# Create a non-root application user with an explicit numeric UID/GID
+RUN groupadd --gid 10001 appgroup && \
+    useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin appuser
 
 # Set working directory
 WORKDIR /app
@@ -32,10 +32,10 @@ RUN sed -i 's/\r$//' /app/wisecow.sh
 
 # Give execution permission
 RUN chmod +x /app/wisecow.sh && \
-    chown appuser:appuser /app/wisecow.sh /app
+    chown appuser:appgroup /app/wisecow.sh /app
 
-# Switch to non-root user
-USER appuser
+# Switch to the numeric non-root user
+USER 10001:10001
 
 # Document the application port
 EXPOSE 4499
