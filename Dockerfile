@@ -15,6 +15,7 @@ RUN apt-get update && \
         netcat-openbsd \
         cowsay \
         fortune-mod \
+        fortunes \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
