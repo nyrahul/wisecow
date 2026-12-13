@@ -1,0 +1,42 @@
+name: Build, publish and deploy Wisecow
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check scripts
+        run: |
+          bash -n wisecow.sh
+          bash -n scripts/demo.sh
+          python3 scripts/logs.py scripts/sample.log | grep -Fx '404 errors 1'
+      - name: Build image tagged by commit
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          docker build -t "$image" .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish image
+        run: docker push "$IMAGE"
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: wisecow
+      - name: Deploy the published build and verify HTTPS
+        run: bash scripts/demo.sh "$IMAGE"
+      - name: Show diagnostics on failure
+        if: failure()
+        run: kubectl --context kind-wisecow get pods,events || true

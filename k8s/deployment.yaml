@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wisecow
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: wisecow
+  template:
+    metadata:
+      labels:
+        app: wisecow
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: wisecow
+          image: wisecow:test
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4499
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          livenessProbe:
+            httpGet: {path: /, port: 4499}
+            timeoutSeconds: 3
+            periodSeconds: 30
+        - name: proxy
+          image: caddy:2-alpine
+          ports:
+            - name: https
+              containerPort: 8443
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          readinessProbe:
+            httpGet: {scheme: HTTPS, path: /, port: https}
+            timeoutSeconds: 3
+          volumeMounts:
+            - {name: config, mountPath: /etc/caddy, readOnly: true}
+            - {name: tls, mountPath: /tls, readOnly: true}
+            - {name: data, mountPath: /data}
+            - {name: runtime, mountPath: /config}
+      volumes:
+        - name: config
+          configMap: {name: proxy-config}
+        - name: tls
+          secret: {secretName: wisecow-tls, defaultMode: 288}
+        - name: data
+          emptyDir: {}
+        - name: runtime
+          emptyDir: {}

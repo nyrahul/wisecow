@@ -1,46 +1,16 @@
 #!/usr/bin/env bash
+set -eu
 
-SRVPORT=4499
-RSPFILE=response
+# Each connection gets its own handler, including concurrent Kubernetes probes.
+if [[ ${1:-} != respond ]]; then
+    exec socat TCP-LISTEN:4499,reuseaddr,fork,max-children=16 EXEC:"bash $0 respond"
+fi
 
-rm -f $RSPFILE
-mkfifo $RSPFILE
-
-get_api() {
-	read line
-	echo $line
-}
-
-handleRequest() {
-    # 1) Process the request
-	get_api
-	mod=`fortune`
-
-cat <<EOF > $RSPFILE
-HTTP/1.1 200
-
-
-<pre>`cowsay $mod`</pre>
-EOF
-}
-
-prerequisites() {
-	command -v cowsay >/dev/null 2>&1 &&
-	command -v fortune >/dev/null 2>&1 || 
-		{ 
-			echo "Install prerequisites."
-			exit 1
-		}
-}
-
-main() {
-	prerequisites
-	echo "Wisdom served on port=$SRVPORT..."
-
-	while [ 1 ]; do
-		cat $RSPFILE | nc -lN $SRVPORT | handleRequest
-		sleep 0.01
-	done
-}
-
-main
+while IFS= read -r -t 5 line; do
+    if [[ -z "$line" || "$line" == $'\r' ]]; then
+        printf 'HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n<pre>'
+        fortune | cowsay | sed 's/\&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'
+        printf '</pre>\n'
+        exit 0
+    fi
+done
