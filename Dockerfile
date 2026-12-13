@@ -7,8 +7,9 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Add /usr/games to PATH for cowsay and fortune
 ENV PATH="/usr/games:${PATH}"
 
-# Install required dependencies
+# Install required dependencies and apply base-image security updates
 RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends \
         bash \
         netcat-openbsd \
