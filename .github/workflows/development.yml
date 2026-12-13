@@ -70,37 +70,37 @@ jobs:
             venkatpavanmallavarapu/wisecow:${{ steps.metadata.outputs.image_tag }}
             venkatpavanmallavarapu/wisecow:development
 
-  deploy-to-docker-desktop:
-    name: Approval gate and Docker Desktop deployment
-    needs: build-and-push
-    runs-on: [self-hosted, windows, x64]
-    environment:
-      name: docker-desktop-production
+  # deploy-to-docker-desktop:
+  #   name: Approval gate and Docker Desktop deployment
+  #   needs: build-and-push
+  #   runs-on: [self-hosted, windows, x64]
+  #   environment:
+  #     name: docker-desktop-production
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
 
-      - name: Verify Kubernetes context
-        shell: powershell
-        run: |
-          $context = kubectl config current-context
-          Write-Host "Deploying to Kubernetes context: $context"
-          kubectl cluster-info
+  #     - name: Verify Kubernetes context
+  #       shell: powershell
+  #       run: |
+  #         $context = kubectl config current-context
+  #         Write-Host "Deploying to Kubernetes context: $context"
+  #         kubectl cluster-info
 
-      - name: Login to Docker Hub on the runner
-        shell: powershell
-        run: |
-          '${{ secrets.DOCKERHUB_TOKEN }}' | docker login -u '${{ secrets.DOCKERHUB_USERNAME }}' --password-stdin
+  #     - name: Login to Docker Hub on the runner
+  #       shell: powershell
+  #       run: |
+  #         '${{ secrets.DOCKERHUB_TOKEN }}' | docker login -u '${{ secrets.DOCKERHUB_USERNAME }}' --password-stdin
 
-      - name: Apply manifests and set the short-SHA image
-        shell: powershell
-        env:
-          IMAGE: ${{ needs.build-and-push.outputs.image }}
-        run: |
-          kubectl apply -f k8s/deployment.yaml
-          kubectl apply -f k8s/service.yaml
-          kubectl apply -f k8s/ingress.yaml
-          kubectl set image deployment/wisecow wisecow=$env:IMAGE
-          kubectl rollout status deployment/wisecow --timeout=180s
-          kubectl get pods,service,ingress
+  #     - name: Apply manifests and set the short-SHA image
+  #       shell: powershell
+  #       env:
+  #         IMAGE: ${{ needs.build-and-push.outputs.image }}
+  #       run: |
+  #         kubectl apply -f k8s/deployment.yaml
+  #         kubectl apply -f k8s/service.yaml
+  #         kubectl apply -f k8s/ingress.yaml
+  #         kubectl set image deployment/wisecow wisecow=$env:IMAGE
+  #         kubectl rollout status deployment/wisecow --timeout=180s
+  #         kubectl get pods,service,ingress
