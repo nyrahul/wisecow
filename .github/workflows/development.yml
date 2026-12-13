@@ -47,7 +47,7 @@ jobs:
           tags: venkatpavanmallavarapu/wisecow:${{ steps.metadata.outputs.image_tag }}
 
       - name: Scan image for HIGH and CRITICAL vulnerabilities
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.33.1
         with:
           image-ref: venkatpavanmallavarapu/wisecow:${{ steps.metadata.outputs.image_tag }}
           format: table
