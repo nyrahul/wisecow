@@ -21,7 +21,7 @@ spec:
         fsGroup: 10001
       containers:
         - name: wisecow
-          image: docker.io/venkatpavanmallavarapu/wisecow:latest
+          image: IMAGE_PLACEHOLDER
           imagePullPolicy: Always
           ports:
             - name: http
