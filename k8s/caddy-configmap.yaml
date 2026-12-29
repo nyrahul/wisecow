@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: caddy-config
+data:
+  Caddyfile: |
+    https://wisecow.local {
+        tls internal
+        reverse_proxy wisecow-service:4499
+    }

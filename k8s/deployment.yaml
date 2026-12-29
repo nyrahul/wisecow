@@ -19,7 +19,8 @@ spec:
     spec:
       containers:
         - name: wisecow
-          image: vijaykennadyvijay/wisecow:v1
+          image: vijaykennadyvijay/wisecow:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 4499
               protocol: TCP

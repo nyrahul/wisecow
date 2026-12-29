@@ -5,7 +5,7 @@ metadata:
   name: wisecow-service
 
 spec:
-  type: NodePort
+  type: ClusterIP
 
   selector:
     app: wisecow
@@ -14,4 +14,3 @@ spec:
     - port: 4499
       targetPort: 4499
       protocol: TCP
-      nodePort: 30499

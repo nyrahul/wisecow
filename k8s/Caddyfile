@@ -1,0 +1,5 @@
+https://wisecow.local {
+    tls internal
+
+    reverse_proxy wisecow-service:4499
+}
