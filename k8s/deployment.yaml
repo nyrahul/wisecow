@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: wisecow-deployment
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: wisecow
+
+  template:
+    metadata:
+      labels:
+        app: wisecow
+
+    spec:
+      containers:
+        - name: wisecow
+          image: vijaykennadyvijay/wisecow:v1
+          ports:
+            - containerPort: 4499
+              protocol: TCP
