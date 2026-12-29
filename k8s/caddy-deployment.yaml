@@ -26,6 +26,8 @@ spec:
               mountPath: /data
             - name: caddy-config-data
               mountPath: /config
+            - name: caddy-logs
+              mountPath: /var/log/caddy
       volumes:
         - name: caddy-config
           configMap:
@@ -33,4 +35,6 @@ spec:
         - name: caddy-data
           emptyDir: {}
         - name: caddy-config-data
+          emptyDir: {}
+        - name: caddy-logs
           emptyDir: {}

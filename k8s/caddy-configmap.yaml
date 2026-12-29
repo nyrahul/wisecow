@@ -6,5 +6,11 @@ data:
   Caddyfile: |
     https://wisecow.local {
         tls internal
+
+        log {
+            output file /var/log/caddy/access.log
+            format json
+        }
+        
         reverse_proxy wisecow-service:4499
     }
